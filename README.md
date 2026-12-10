@@ -54,7 +54,7 @@ Every page after the cover carries the report title, the classification and "Pag
 ### Kali Linux, Debian, Ubuntu (recommended)
 
 ```bash
-git clone https://github.com/yourname/ReportIQ.git
+git clone https://github.com/surajdhurjad/ReportIQ.git
 cd ReportIQ
 sudo ./install.sh
 ```
