@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=__SCHEMA_URL__
+#
+# ReportIQ findings file. Edit the values, delete the comments you do not need, then run:
+#
+#   reportiq -c report.yaml        check the file and get advice on what is missing
+#   reportiq -s report.yaml --open scan it: results in the terminal, report files written
+#   reportiq -g                    explain every field
+#
+# Rules: quote text that contains ": ", quote versions ("1.0"), write dates as YYYY-MM-DD.
+# Text fields accept paragraphs, "- " bullets, "1. " numbered steps, `inline code` and ``` code blocks.
+
+engagement:
+  # ---- required ---------------------------------------------------------------
+  title: External Web Application Penetration Test      # shown on the cover
+  client: Example Corp                                   # who the report is for
+  tester: Your Name, OSCP                                # lead tester with certifications
+
+  # ---- document control (shown on the cover and the Document Control page) ----
+  company: Your Company Name
+  report_date: 2026-03-09                                # date the report is issued
+  start_date: 2026-03-02                                 # first day of testing
+  end_date: 2026-03-06                                   # last day of testing
+  version: "1.0"                                         # always quote
+  classification: Confidential                           # printed on every page
+  reviewer: Reviewer Name, Technical Lead                # who quality-reviewed it
+  # logo: logo.png                                       # PNG, JPEG or GIF next to this file
+  # accent_color: "#12263F"                              # brand colour for headings and tables
+
+  # ---- scope and method -------------------------------------------------------
+  testing_approach: Grey box (standard user credentials provided)
+  standards:
+    - OWASP Web Security Testing Guide v4.2
+    - PTES
+  scope:
+    - https://app.example.com
+  out_of_scope:
+    - Denial-of-service testing
+  methodology: |
+    Describe how the testing was carried out, phase by phase.
+
+    - Reconnaissance and enumeration
+    - Vulnerability identification and manual validation
+    - Exploitation within the agreed rules of engagement
+  tools:
+    - Nmap (port scanning)
+    - Burp Suite (web application testing)
+  # limitations: |
+  #   Constraints that affect how far the results can be relied on.
+
+  # ---- people and history (optional) ------------------------------------------
+  # contacts:
+  #   - {name: Your Name, role: Lead Tester, email: you@example.com}
+  # distribution:
+  #   - Client CISO
+  # version_history:
+  #   - {version: "0.1", date: 2026-03-07, author: Your Name, changes: Draft for review}
+  #   - {version: "1.0", date: 2026-03-09, author: Your Name, changes: Final issue}
+
+# Write this for managers: no jargon, no commands. Lead with the overall risk.
+executive_summary: |
+  Example Corp's external web application was tested for five days from an unauthenticated
+  position and with a standard user account.
+
+  Overall security posture: describe it in one sentence, then name the top priorities.
+
+# The three to five most important actions, in priority order.
+key_recommendations:
+  - Fix the highest-risk finding first (F-01).
+  - Add a security review to your release process.
+
+findings:
+  - title: Example Finding Title                         # short and specific
+    # Severity is calculated from the vector. Do not type it. For a finding without a
+    # score use `severity: Informational` instead of cvss_vector.
+    cvss_vector: AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N
+    affected:
+      - "https://app.example.com/api/orders (parameter: id)"   # quote text containing ": "
+    description: |
+      What the issue is and why it exists. One or two short paragraphs.
+    impact: |
+      What an attacker could achieve, in business terms.
+    steps_to_reproduce: |
+      1. Log in as a standard user.
+      2. Send the following request and observe another user's data in the response:
+
+      ```
+      GET /api/orders?id=1002 HTTP/1.1
+      ```
+    # evidence:                                          # screenshots, PNG/JPEG/GIF next to this file
+    #   - path: evidence/orders.png
+    #     caption: "Figure 1: Another user's order returned"
+    remediation: |
+      - Check on the server that the requested order belongs to the signed-in user.
+      - Return 404 for orders the user does not own.
+    cwe: [CWE-639]
+    owasp: ["A01:2021 Broken Access Control"]
+    mitre_attack: [T1190]
+    references:
+      - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+    owner: Development Team                              # feeds the remediation roadmap
+    status: Open                                         # Open | In Progress | Fixed | Accepted Risk | Retest Needed

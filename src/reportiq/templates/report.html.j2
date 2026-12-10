@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+{% macro badge(sev, cls='') -%}<span class="badge {{ cls }}" style="background:{{ colors[sev] }};color:{{ '#1d2733' if sev == 'Medium' else '#fff' }}">{{ sev }}</span>{%- endmacro %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{ eng.title }} - {{ eng.client }}</title>
+<style>
+  :root { --accent:{{ eng.accent_color }}; --ink:#1d2733; --muted:#5d6b7a; --line:#d8dee6; --soft:#f2f5f8; --paper:#ffffff; }
+  * { box-sizing:border-box; }
+  html { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; background:#e9edf2; color:var(--ink); font:10.5pt/1.55 "Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif; }
+  .doc { max-width:210mm; margin:24px auto; background:var(--paper); box-shadow:0 2px 18px rgba(20,35,55,.18); }
+  section { padding:16mm 18mm 8mm; }
+  h1,h2,h3,h4 { color:var(--accent); line-height:1.25; margin:0; }
+  h2 { font-size:17pt; border-bottom:2px solid var(--accent); padding-bottom:5px; margin:0 0 14px; }
+  h2 .num { display:inline-block; min-width:1.6em; }
+  h3 { font-size:12pt; margin:20px 0 6px; }
+  p { margin:6px 0; }
+  ul,ol { margin:6px 0 6px 20px; padding:0; }
+  a { color:var(--accent); text-decoration:none; }
+  code { background:var(--soft); padding:1px 5px; border-radius:3px; font:9pt Consolas,"DejaVu Sans Mono",monospace; }
+  pre { background:#0f1720; color:#e6edf3; padding:10px 12px; border-radius:4px; font:8.5pt/1.5 Consolas,"DejaVu Sans Mono",monospace; white-space:pre-wrap; word-break:break-word; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:9.5pt; }
+  th,td { text-align:left; padding:6px 9px; border:1px solid var(--line); vertical-align:top; }
+  th { background:var(--accent); color:#fff; font-weight:600; font-size:8.5pt; letter-spacing:.04em; text-transform:uppercase; }
+  table.kv th { background:var(--soft); color:var(--ink); width:30%; text-transform:none; letter-spacing:0; font-size:9.5pt; }
+  tr { break-inside:avoid; }
+  table:not(.kv) td:first-child { white-space:nowrap; }
+  .cover table td:first-child { white-space:normal; }
+  .badge { display:inline-block; color:#fff; font-weight:700; font-size:8.5pt; padding:2px 10px; border-radius:3px; white-space:nowrap; }
+  .muted { color:var(--muted); }
+
+  /* cover */
+  .cover { min-height:297mm; padding:22mm 22mm 16mm; display:flex; flex-direction:column; border-top:10px solid var(--accent); }
+  .cover-top { display:flex; align-items:center; gap:16px; min-height:30mm; }
+  .cover .logo { max-height:22mm; max-width:60mm; }
+  .cover .company { font-size:13pt; font-weight:600; color:var(--accent); }
+  .cover-main { margin-top:42mm; }
+  .classification { display:inline-block; border:1.5px solid #b71c1c; color:#b71c1c; padding:2px 12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:9pt; margin-bottom:18px; }
+  .cover h1 { font-size:30pt; margin:0 0 8px; }
+  .cover .subtitle { font-size:15pt; color:var(--muted); margin-bottom:34px; }
+  .cover table { width:auto; border:none; font-size:10.5pt; } .cover td { border:none; padding:3px 22px 3px 0; }
+  .cover td:first-child { color:var(--muted); }
+  .cover-foot { margin-top:auto; border-top:1px solid var(--line); padding-top:8px; font-size:8.5pt; color:var(--muted); }
+
+  /* table of contents */
+  .toc-list { list-style:none; margin:0; padding:0; }
+  .toc-list li { padding:4px 0; border-bottom:1px dotted var(--line); }
+  .toc-list li.l1 { font-weight:600; margin-top:6px; } .toc-list li.l2 { padding-left:28px; font-size:9.5pt; }
+  .toc-list .num { display:inline-block; min-width:2em; color:var(--muted); }
+  .toc-list a { color:var(--ink); }
+
+  /* content blocks */
+  .callout { background:var(--soft); border-left:4px solid var(--accent); padding:10px 14px; margin:10px 0; }
+  .risk-row { display:flex; align-items:center; gap:14px; margin:8px 0; }
+  .risk-row .big { font-size:15pt; font-weight:700; }
+  .chart { text-align:center; margin:4px 0; } .chart img { max-width:100%; max-height:56mm; }
+  .finding { border:1px solid var(--line); border-radius:4px; margin:18px 0; overflow:hidden; }
+  .finding > header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 14px; background:var(--soft); border-left:6px solid var(--accent); break-after:avoid; }
+  .finding > header h3 { margin:0; font-size:12pt; } .finding .fid { color:var(--muted); font-weight:700; margin-right:6px; }
+  .finding .score { text-align:right; font-weight:700; white-space:nowrap; }
+  .finding .body { padding:4px 14px 12px; }
+  .finding h4 { margin:14px 0 3px; font-size:9pt; text-transform:uppercase; letter-spacing:.06em; }
+  .finding table.kv { margin:10px 0 2px; }
+  figure { margin:10px 0; break-inside:avoid; } figure img { max-width:100%; border:1px solid var(--line); }
+  figcaption { color:var(--muted); font-size:8.5pt; margin-top:3px; }
+  .tags span { display:inline-block; background:var(--soft); border:1px solid var(--line); border-radius:3px; padding:0 7px; margin:1px 4px 1px 0; font-size:8.5pt; }
+  .end { text-align:center; color:var(--muted); margin:30px 0 10px; letter-spacing:.2em; font-size:8.5pt; }
+
+  @page { size:A4; margin:22mm 16mm 20mm;
+    @top-right { content:"{{ eng.title|css_text }}"; font:8pt "Segoe UI",Arial,sans-serif; color:#5d6b7a; }
+    @bottom-left { content:"{{ eng.classification|css_text }}  |  {{ eng.client|css_text }}"; font:8pt "Segoe UI",Arial,sans-serif; color:#5d6b7a; }
+    @bottom-right { content:"Page " counter(page) " of " counter(pages); font:8pt "Segoe UI",Arial,sans-serif; color:#5d6b7a; } }
+  @page cover { margin:0; @top-right { content:none; } @bottom-left { content:none; } @bottom-right { content:none; } }
+  @media print {
+    html,body { background:#fff; } .doc { margin:0; box-shadow:none; max-width:none; }
+    section { padding:0; } .cover { page:cover; padding:22mm; break-after:page; border-top-width:10px; }
+    .front,.pb { break-before:page; } .main:not(.pb) { margin-top:22px; } .finding { break-inside:auto; }
+    h2,h3,h4 { break-after:avoid; }
+    .toc-list a::after { content:leader('.') target-counter(attr(href url), page); }
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<section class="cover">
+  <div class="cover-top">
+    {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ eng.company or 'Company logo' }}">{% endif %}
+    {% if eng.company %}<div class="company">{{ eng.company }}</div>{% endif %}
+  </div>
+  <div class="cover-main">
+    <div class="classification">{{ eng.classification }}</div>
+    <h1>{{ eng.title }}</h1>
+    <div class="subtitle">Prepared for {{ eng.client }}</div>
+    <table>
+      <tr><td>Version</td><td>{{ eng.version }}</td></tr>
+      {% if eng.issue_date %}<tr><td>Issue date</td><td>{{ eng.issue_date }}</td></tr>{% endif %}
+      <tr><td>Prepared by</td><td>{{ eng.tester }}</td></tr>
+      {% if eng.reviewer %}<tr><td>Reviewed by</td><td>{{ eng.reviewer }}</td></tr>{% endif %}
+      {% if eng.start_date %}<tr><td>Testing window</td><td>{{ eng.start_date }}{% if eng.end_date %} to {{ eng.end_date }}{% endif %}</td></tr>{% endif %}
+    </table>
+  </div>
+  <div class="cover-foot">{{ eng.classification }}. This document contains confidential information intended only for {{ eng.client }}.</div>
+</section>
+
+<section class="front">
+  <h2>Document Control</h2>
+  <table class="kv">
+    <tr><th>Document title</th><td>{{ eng.title }}</td></tr>
+    <tr><th>Client</th><td>{{ eng.client }}</td></tr>
+    <tr><th>Version</th><td>{{ eng.version }}</td></tr>
+    {% if eng.issue_date %}<tr><th>Issue date</th><td>{{ eng.issue_date }}</td></tr>{% endif %}
+    <tr><th>Classification</th><td>{{ eng.classification }}</td></tr>
+    <tr><th>Author</th><td>{{ eng.tester }}{% if eng.company %}, {{ eng.company }}{% endif %}</td></tr>
+    {% if eng.reviewer %}<tr><th>Reviewer</th><td>{{ eng.reviewer }}</td></tr>{% endif %}
+    {% if eng.start_date %}<tr><th>Testing window</th><td>{{ eng.start_date }}{% if eng.end_date %} to {{ eng.end_date }}{% endif %}</td></tr>{% endif %}
+  </table>
+  {% if eng.version_history %}
+  <h3>Version History</h3>
+  <table><tr><th>Version</th><th>Date</th><th>Author</th><th>Changes</th></tr>
+  {% for v in eng.version_history %}<tr><td>{{ v.version }}</td><td>{{ v.date }}</td><td>{{ v.author }}</td><td>{{ v.changes }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+  {% if eng.contacts %}
+  <h3>Contacts</h3>
+  <table><tr><th>Name</th><th>Role</th><th>Email</th></tr>
+  {% for c in eng.contacts %}<tr><td>{{ c.name }}</td><td>{{ c.role }}</td><td>{{ c.email }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+  {% if eng.distribution %}
+  <h3>Distribution</h3>
+  <ul>{% for d in eng.distribution %}<li>{{ d }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h3>Confidentiality and Disclaimer</h3>
+  {{ eng.disclaimer_text|rich }}
+</section>
+
+<section class="front">
+  <h2>Table of Contents</h2>
+  <ol class="toc-list">
+  {% for level, number, title, anchor in toc %}
+    <li class="l{{ level }}"><a href="#{{ anchor }}"><span class="num">{{ number }}</span>{{ title }}</a></li>
+  {% endfor %}
+  </ol>
+</section>
+
+<section class="main pb" id="s1">
+  <h2><span class="num">1</span>Executive Summary</h2>
+  <h3>1.1 Overview</h3>
+  <div class="callout">{{ report.risk_statement() }}</div>
+  {% if report.executive_summary %}{{ report.executive_summary|rich }}{% endif %}
+
+  <h3>1.2 Risk Overview</h3>
+  <div class="risk-row">
+    <span>Overall risk rating:</span>
+    {{ badge(overall, 'big') }}
+    <span class="muted">{{ report.findings|length }} finding{{ '' if report.findings|length == 1 else 's' }}</span>
+  </div>
+  <div class="chart"><img alt="Findings by severity" src="data:image/png;base64,{{ chart }}"></div>
+  <table>
+    <tr><th>Severity</th><th>CVSS v3.1 range</th><th>Findings</th></tr>
+    {% for sev in severities %}
+    <tr><td>{{ badge(sev, '') }}</td><td>{{ ranges[sev] }}</td><td>{{ counts[sev] }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h3>1.3 Key Findings</h3>
+  <table>
+    <tr><th>ID</th><th>Finding</th><th>Severity</th><th>CVSS</th><th>Fix</th></tr>
+    {% for f in report.key_findings() %}
+    <tr><td><a href="#{{ f.id }}">{{ f.id }}</a></td><td>{{ f.title }}</td>
+        <td>{{ badge(f.severity, '') }}</td>
+        <td>{{ '%.1f'|format(f.score) if f.cvss else 'N/A' }}</td><td>{{ f.target }}</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if report.key_recommendations %}
+  <h3>1.4 Strategic Recommendations</h3>
+  <ol>{% for item in report.key_recommendations %}<li>{{ item }}</li>{% endfor %}</ol>
+  {% endif %}
+</section>
+
+<section class="main pb" id="s2">
+  <h2><span class="num">2</span>Scope and Methodology</h2>
+  <h3>2.1 Scope</h3>
+  <p><strong>In scope</strong></p>
+  <ul>{% for item in eng.scope %}<li><code>{{ item }}</code></li>{% else %}<li>Not specified.</li>{% endfor %}</ul>
+  {% if eng.out_of_scope %}<p><strong>Out of scope</strong></p>
+  <ul>{% for item in eng.out_of_scope %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+
+  <h3>2.2 Approach and Standards</h3>
+  <table class="kv">
+    {% if eng.testing_approach %}<tr><th>Testing approach</th><td>{{ eng.testing_approach }}</td></tr>{% endif %}
+    {% if eng.start_date %}<tr><th>Testing window</th><td>{{ eng.start_date }}{% if eng.end_date %} to {{ eng.end_date }}{% endif %}</td></tr>{% endif %}
+    <tr><th>Standards followed</th><td>{% if eng.standards %}{{ eng.standards|join(', ') }}{% else %}Not specified.{% endif %}</td></tr>
+    <tr><th>Tester</th><td>{{ eng.tester }}</td></tr>
+  </table>
+
+  {% if eng.methodology %}<h3>2.3 Methodology</h3>{{ eng.methodology|rich }}{% endif %}
+
+  <h3>2.4 Limitations</h3>
+  <ul>
+    <li>This is a point-in-time assessment. Systems and threats change after the testing window closes.</li>
+    <li>Testing covers the scope above only, and a clean result does not prove the absence of other vulnerabilities.</li>
+  </ul>
+  {% if eng.limitations %}{{ eng.limitations|rich }}{% endif %}
+</section>
+
+<section class="main" id="s3">
+  <h2><span class="num">3</span>Risk Rating Methodology</h2>
+  <p>Each finding is scored with the Common Vulnerability Scoring System (CVSS) version 3.1 base metrics, published by FIRST. The score reflects how easily the issue can be exploited and how much damage it can cause. The qualitative rating and the recommended remediation timeframe follow from the score.</p>
+  <table>
+    <tr><th>Rating</th><th>CVSS v3.1</th><th>Meaning</th><th>Fix</th></tr>
+    {% for sev in severities %}
+    <tr><td>{{ badge(sev, '') }}</td><td>{{ ranges[sev] }}</td><td>{{ definitions[sev] }}</td><td>{{ timeframes[sev][1] }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="main" id="s4">
+  <h2><span class="num">4</span>Summary of Findings</h2>
+  <table>
+    <tr><th>ID</th><th>Finding</th><th>Severity</th><th>CVSS</th><th>Status</th></tr>
+    {% for f in report.findings %}
+    <tr><td><a href="#{{ f.id }}">{{ f.id }}</a></td><td>{{ f.title }}</td>
+        <td>{{ badge(f.severity, '') }}</td>
+        <td>{{ '%.1f'|format(f.score) if f.cvss else 'N/A' }}</td><td>{{ f.status }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="main pb" id="s5">
+  <h2><span class="num">5</span>Detailed Findings</h2>
+  {% for f in report.findings %}
+  <article class="finding" id="{{ f.id }}">
+    <header style="border-left-color:{{ colors[f.severity] }}">
+      <h3><span class="fid">{{ f.id }}</span>{{ f.title }}</h3>
+      <div class="score">{{ badge(f.severity, '') }}{% if f.cvss %}<div>CVSS {{ '%.1f'|format(f.score) }}</div>{% endif %}</div>
+    </header>
+    <div class="body">
+      <table class="kv">
+        {% if f.affected %}<tr><th>Affected</th><td>{% for a in f.affected %}<code>{{ a }}</code> {% endfor %}</td></tr>{% endif %}
+        {% if f.cvss %}<tr><th>CVSS vector</th><td><code>{{ f.cvss.vector }}</code></td></tr>{% endif %}
+        {% if f.cwe or f.owasp or f.mitre_attack %}<tr><th>Classification</th><td class="tags">{% for x in f.cwe %}<span>{{ x }}</span>{% endfor %}{% for x in f.owasp %}<span>{{ x }}</span>{% endfor %}{% for x in f.mitre_attack %}<span>{{ x }}</span>{% endfor %}</td></tr>{% endif %}
+        <tr><th>Fix priority</th><td>{{ f.priority }} ({{ f.target }})</td></tr>
+        <tr><th>Owner / status</th><td>{{ f.owner or 'Unassigned' }} / {{ f.status }}</td></tr>
+      </table>
+      <h4>Description</h4>{{ f.description|rich }}
+      {% if f.impact %}<h4>Impact</h4>{{ f.impact|rich }}{% endif %}
+      {% if f.steps_to_reproduce %}<h4>Steps to reproduce</h4>{{ f.steps_to_reproduce|rich }}{% endif %}
+      {% for uri, caption in evidence[f.id] %}
+      <figure><img src="{{ uri }}" alt="{{ caption }}">{% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}</figure>
+      {% endfor %}
+      <h4>Remediation</h4>{{ f.remediation|rich }}
+      {% if f.references %}<h4>References</h4><ul>{% for r in f.references %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="main pb" id="s6">
+  <h2><span class="num">6</span>Remediation Roadmap</h2>
+  <p>Findings are grouped by recommended priority. Timeframes are counted from the date this report is issued.</p>
+  {% for priority, target, items in report.roadmap() %}
+  <h3>{{ priority }} ({{ target }})</h3>
+  <table>
+    <tr><th>ID</th><th>Finding</th><th>First action</th><th>Owner</th><th>Status</th></tr>
+    {% for f in items %}
+    <tr><td><a href="#{{ f.id }}">{{ f.id }}</a></td><td>{{ f.title }}</td><td>{{ f.remediation|first_line }}</td><td>{{ f.owner or 'Unassigned' }}</td><td>{{ f.status }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+</section>
+
+<section class="main pb" id="appA">
+  <h2>Appendix A: Tools Used</h2>
+  {% if eng.tools %}<ul>{% for t in eng.tools %}<li>{{ t }}</li>{% endfor %}</ul>{% else %}<p>Not specified.</p>{% endif %}
+
+  <h2 id="appB" style="margin-top:30px">Appendix B: CVSS Metric Breakdown</h2>
+  <table>
+    <tr><th>ID</th><th>Attack vector</th><th>Complexity</th><th>Privileges</th><th>User interaction</th><th>Scope</th><th>C</th><th>I</th><th>A</th><th>Score</th></tr>
+    {% for f in report.findings if f.cvss %}
+    {% set m = dict(f.cvss.describe()) %}
+    <tr><td>{{ f.id }}</td><td>{{ m['Attack Vector'] }}</td><td>{{ m['Attack Complexity'] }}</td><td>{{ m['Privileges Required'] }}</td>
+        <td>{{ m['User Interaction'] }}</td><td>{{ m['Scope'] }}</td><td>{{ m['Confidentiality'] }}</td><td>{{ m['Integrity'] }}</td><td>{{ m['Availability'] }}</td><td>{{ '%.1f'|format(f.score) }}</td></tr>
+    {% else %}<tr><td colspan="10">No scored findings.</td></tr>{% endfor %}
+  </table>
+  <div class="end">END OF REPORT</div>
+</section>
+
+</div>
+</body>
+</html>
