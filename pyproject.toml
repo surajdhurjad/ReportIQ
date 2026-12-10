@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reportiq"
+version = "1.0.0"
+description = "ReportIQ: turn YAML pentest findings into professional HTML, DOCX and PDF reports with automatic CVSS v3.1 scoring."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Suraj Dhurjad" }]
+keywords = ["reportiq", "pentest", "penetration-testing", "reporting", "cvss", "security", "red-team"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Intended Audience :: Information Technology",
+]
+dependencies = [
+  "PyYAML>=6.0,<7",
+  "Jinja2>=3.1,<4",
+  "matplotlib>=3.7,<4",
+  "python-docx>=1.1,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourname/ReportIQ"
+Issues = "https://github.com/yourname/ReportIQ/issues"
+Changelog = "https://github.com/yourname/ReportIQ/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+pdf = ["weasyprint>=60,<70"]
+dev = ["pytest>=8", "ruff>=0.5", "bandit>=1.7", "pip-audit>=2.7", "jsonschema>=4.17"]
+
+[project.scripts]
+reportiq = "reportiq.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+reportiq = ["templates/*.j2", "templates/*.yaml", "sample/*.yaml", "sample/*.png", "sample/evidence/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S108", "S603"]  # asserts, temp paths and subprocess are fine in tests
+
+[tool.bandit]
+exclude_dirs = ["tests"]
