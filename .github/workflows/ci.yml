@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read   # least privilege: the workflow token can only read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint (includes flake8-bandit security rules)
+        run: ruff check src tests
+      - name: Test
+        run: pytest -v
+      - name: Check the example and the template
+        run: |
+          reportiq -c examples/sample-report.yaml --strict --no-banner
+          reportiq -i /tmp/template.yaml --no-banner
+          reportiq -c /tmp/template.yaml --strict --no-banner
+      - name: Build sample report (strict)
+        run: reportiq -s examples/sample-report.yaml -o out -n sample-report --strict
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: sample-report
+          path: out/
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history so secret scanning covers every commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install tools
+        run: pip install -e ".[dev]"
+      - name: Static analysis (Bandit)
+        run: bandit -r src -ll -c pyproject.toml
+      - name: Dependency vulnerabilities (pip-audit)
+        run: pip-audit -r requirements.txt
+      - name: Secret scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
