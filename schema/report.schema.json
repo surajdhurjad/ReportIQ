@@ -1,0 +1,346 @@
+{
+  "type": "object",
+  "properties": {
+    "engagement": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name of the engagement, shown on the cover."
+        },
+        "client": {
+          "type": "string",
+          "description": "The organisation the report is written for."
+        },
+        "tester": {
+          "type": "string",
+          "description": "Lead tester, with certifications."
+        },
+        "company": {
+          "type": "string",
+          "description": "Your company or team name (shown on the cover)."
+        },
+        "report_date": {
+          "type": "string",
+          "description": "Date the report was issued (YYYY-MM-DD)."
+        },
+        "start_date": {
+          "type": "string",
+          "description": "First day of testing (YYYY-MM-DD)."
+        },
+        "end_date": {
+          "type": "string",
+          "description": "Last day of testing (YYYY-MM-DD)."
+        },
+        "version": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "Document version. Always quote it: \"1.0\" (1.10 would become 1.1)."
+        },
+        "classification": {
+          "type": "string",
+          "description": "Handling label printed on every page. Default: Confidential."
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "Person who quality-reviewed the report."
+        },
+        "testing_approach": {
+          "type": "string",
+          "description": "Black box, grey box or white box, and what access was given."
+        },
+        "standards": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Standards and frameworks the testing followed."
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Everything that was in scope: hosts, URLs, ranges."
+        },
+        "out_of_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Anything explicitly excluded."
+        },
+        "methodology": {
+          "type": "string",
+          "description": "How the testing was carried out, phase by phase."
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tools used, with versions or purpose."
+        },
+        "limitations": {
+          "type": "string",
+          "description": "Constraints and assumptions that affect how far the results can be relied on."
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Full name."
+              },
+              "role": {
+                "type": "string",
+                "description": "Job title or role in the engagement."
+              },
+              "email": {
+                "type": "string",
+                "description": "Email address."
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ]
+          },
+          "description": "People involved: name (required), role, email."
+        },
+        "distribution": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Who is allowed to receive this report."
+        },
+        "version_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "description": "Version number, quoted: \"0.1\"."
+              },
+              "date": {
+                "type": "string",
+                "description": "Date of this version (YYYY-MM-DD)."
+              },
+              "author": {
+                "type": "string",
+                "description": "Who made the change."
+              },
+              "changes": {
+                "type": "string",
+                "description": "One line describing the change."
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "version"
+            ]
+          },
+          "description": "Document history: version (required), date, author, changes."
+        },
+        "disclaimer": {
+          "type": "string",
+          "description": "Replaces the standard confidentiality and liability statement."
+        },
+        "logo": {
+          "type": "string",
+          "description": "Your logo: a PNG, JPEG or GIF next to the YAML file."
+        },
+        "accent_color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Brand colour for headings and tables, as #RRGGBB."
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "client",
+        "tester"
+      ],
+      "description": "Details of the engagement: who, what, when, scope and method."
+    },
+    "executive_summary": {
+      "type": "string",
+      "description": "Plain-language summary for management: what was tested, overall posture, top priorities."
+    },
+    "key_recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The three to five most important actions, in priority order, shown in the executive summary."
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short, specific name of the issue."
+          },
+          "cvss_vector": {
+            "type": "string",
+            "pattern": "^(CVSS:3\\.[01]/)?AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[HLN]/I:[HLN]/A:[HLN]$",
+            "description": "CVSS v3.1 base vector. Score and severity are calculated for you. Not needed for Informational findings."
+          },
+          "severity": {
+            "enum": [
+              "Informational"
+            ],
+            "description": "Leave out. It is derived from cvss_vector. Only use `severity: Informational` for findings without a score."
+          },
+          "affected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where the issue exists: URLs, hosts, parameters, accounts."
+          },
+          "description": {
+            "type": "string",
+            "description": "What the issue is and why it exists."
+          },
+          "impact": {
+            "type": "string",
+            "description": "What an attacker could achieve, in business terms."
+          },
+          "steps_to_reproduce": {
+            "type": "string",
+            "description": "Numbered steps and exact requests so the client can reproduce it."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Image file, relative to the YAML file."
+                },
+                "caption": {
+                  "type": "string",
+                  "description": "Figure caption, e.g. Figure 1: sqlmap output."
+                }
+              },
+              "patternProperties": {
+                "^x-": {}
+              },
+              "additionalProperties": false,
+              "required": [
+                "path"
+              ]
+            },
+            "description": "Screenshots: path (required) and caption. PNG, JPEG or GIF."
+          },
+          "remediation": {
+            "type": "string",
+            "description": "Specific, actionable fix, not generic advice."
+          },
+          "cwe": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CWE identifiers."
+          },
+          "owasp": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "OWASP Top 10 category."
+          },
+          "mitre_attack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "MITRE ATT&CK technique IDs."
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Links to advisories, standards or write-ups."
+          },
+          "owner": {
+            "type": "string",
+            "description": "Team responsible for the fix (feeds the remediation roadmap)."
+          },
+          "status": {
+            "enum": [
+              "Open",
+              "In Progress",
+              "Fixed",
+              "Accepted Risk",
+              "Retest Needed"
+            ],
+            "description": "One of: Open, In Progress, Fixed, Accepted Risk, Retest Needed. Default: Open."
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "description",
+          "remediation"
+        ],
+        "if": {
+          "properties": {
+            "severity": {
+              "const": "Informational"
+            }
+          },
+          "required": [
+            "severity"
+          ]
+        },
+        "else": {
+          "required": [
+            "cvss_vector"
+          ]
+        }
+      },
+      "description": "One entry per vulnerability or observation. At least one."
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "required": [
+    "engagement",
+    "findings"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReportIQ findings file",
+  "description": "YAML findings file read by ReportIQ (reportiq -s FILE)."
+}

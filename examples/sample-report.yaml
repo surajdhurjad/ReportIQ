@@ -1,0 +1,214 @@
+# Sample report: every target below is a fictional, self-hosted lab (RFC 1918 / .local).
+engagement:
+  title: Internal Network and Web Application Penetration Test
+  client: Acme Lab Ltd (fictional)
+  tester: Jane Doe, OSCP, CEH, CPENT
+  reviewer: John Smith, Technical Lead
+  company: Independent Security Research
+  report_date: 2026-03-09
+  start_date: 2026-03-02
+  end_date: 2026-03-06
+  version: "1.0"
+  classification: Confidential
+  logo: logo.png
+  accent_color: "#12263F"
+  testing_approach: Grey box (standard domain user credentials provided)
+  standards:
+    - OWASP Web Security Testing Guide v4.2
+    - PTES (Penetration Testing Execution Standard)
+    - NIST SP 800-115
+    - CVSS v3.1
+  scope:
+    - http://lab.local (LabShop web application)
+    - 10.10.10.0/24 (lab network, Active Directory domain LAB.LOCAL)
+  out_of_scope:
+    - Denial-of-service testing
+    - Social engineering
+  methodology: |
+    The assessment followed PTES and the OWASP Web Security Testing Guide against a self-built lab.
+
+    - Reconnaissance and service enumeration
+    - Web application testing and manual validation of every finding
+    - Active Directory enumeration and attack-path analysis
+    - No destructive actions were performed
+  tools:
+    - Nmap 7.94 (port and service scanning)
+    - httpx (web service discovery)
+    - Burp Suite Community (web application testing)
+    - sqlmap 1.8 (SQL injection confirmation)
+    - BloodHound (Active Directory attack paths)
+    - Impacket, NetExec (Active Directory testing)
+    - Hashcat 6.2 (offline password cracking)
+  limitations: |
+    Testing was performed against a self-built laboratory replica, not a production system, and was limited to the five-day testing window.
+  contacts:
+    - {name: Jane Doe, role: Lead Tester, email: jane.doe@example.com}
+    - {name: Sam Patel, role: Client Security Contact, email: sam.patel@acme-lab.example}
+  distribution:
+    - Acme Lab CISO
+    - Head of Engineering
+  version_history:
+    - {version: "0.1", date: 2026-03-07, author: Jane Doe, changes: Draft for internal review}
+    - {version: "1.0", date: 2026-03-09, author: Jane Doe, changes: Final issue after technical review}
+
+executive_summary: |
+  Acme Lab's environment was tested for five days from an unauthenticated external position and from a standard domain user account.
+
+  The overall security posture is weak: a critical SQL injection flaw in the public login page allows full database disclosure, and weak service-account credentials allow an ordinary domain user to escalate toward domain administrator.
+
+  Priorities, in order: fix the SQL injection (F-01), rotate and harden service-account passwords (F-02), and enforce SMB signing across the domain (F-03). Most issues have low-effort fixes.
+
+key_recommendations:
+  - Fix the SQL injection in the login form (F-01) before the application is exposed further.
+  - Replace the service-account password and move to group Managed Service Accounts (F-02).
+  - Require SMB signing on all domain systems and disable LLMNR / NetBIOS (F-03).
+  - Add a security-header baseline and a retest to your release process.
+
+findings:
+  - title: SQL Injection in Login Form
+    cvss_vector: AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    affected:
+      - "http://lab.local/login.php (parameter: user)"
+    cwe: [CWE-89]
+    owasp: [A03:2021 Injection]
+    mitre_attack: [T1190]
+    description: |
+      The `user` parameter of the login form is concatenated directly into a SQL query. An unauthenticated attacker can alter the query logic to bypass authentication and read arbitrary data from the database.
+    impact: |
+      - Authentication bypass for any account, including administrators
+      - Disclosure of all stored data, including password hashes
+      - Potential further compromise of the database server
+    steps_to_reproduce: |
+      1. Open the login page and intercept the POST request.
+      2. Set the `user` field to the payload below with any password.
+      3. Observe that authentication succeeds as the first database user.
+
+      ```
+      user=a' OR 1=1-- -&pass=x
+      ```
+      4. Automated confirmation with sqlmap enumerated the databases (see evidence).
+    evidence:
+      - path: evidence/sqli-login.png
+        caption: "Figure 1: sqlmap confirming boolean-based injection and listing databases"
+    remediation: |
+      - Use parameterized queries (prepared statements) for every database call.
+      - Apply least-privilege database accounts for the web application.
+      - Add server-side input validation and a WAF as defense in depth.
+    references:
+      - https://owasp.org/Top10/A03_2021-Injection/
+      - https://cwe.mitre.org/data/definitions/89.html
+    owner: Web Team
+    status: Open
+
+  - title: Kerberoastable Service Account with Weak Password
+    cvss_vector: AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H
+    affected:
+      - "LAB.LOCAL account svc_sql (SPN MSSQLSvc/sql01.lab.local:1433)"
+    cwe: [CWE-521]
+    owasp: [A07:2021 Identification and Authentication Failures]
+    mitre_attack: [T1558.003]
+    description: |
+      The service account `svc_sql` has a Service Principal Name and a short, dictionary-based password. Any authenticated domain user can request its Kerberos service ticket and crack it offline.
+    impact: |
+      The account is a member of Domain Admins, so cracking the password gives full control of the domain.
+    steps_to_reproduce: |
+      1. Authenticate as a low-privileged domain user.
+      2. Request service tickets for accounts with SPNs:
+
+      ```
+      impacket-GetUserSPNs LAB.LOCAL/jdoe -dc-ip 10.10.10.10 -request
+      ```
+      3. Crack the returned hash offline with a common wordlist (cracked in under two minutes).
+    evidence:
+      - path: evidence/kerberoast.png
+        caption: "Figure 2: Kerberoasting svc_sql and cracking the ticket offline"
+    remediation: |
+      - Use group Managed Service Accounts (gMSA) with automatically rotated 120-character passwords.
+      - Remove the account from privileged groups.
+      - Enforce AES-only Kerberos encryption and monitor Event ID 4769 for RC4 ticket requests.
+    references:
+      - https://attack.mitre.org/techniques/T1558/003/
+    owner: Infrastructure Team
+    status: In Progress
+
+  - title: SMB Signing Not Required on Workstations
+    cvss_vector: AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N
+    affected:
+      - 10.10.10.21 (WS01)
+      - 10.10.10.22 (WS02)
+    cwe: [CWE-300]
+    owasp: [A05:2021 Security Misconfiguration]
+    mitre_attack: [T1557.001]
+    description: |
+      SMB signing is enabled but not required on domain workstations, making NTLM relay attacks possible from the same network segment.
+    impact: |
+      An attacker with a network position can relay captured authentication to these hosts and execute actions as the relayed user.
+    steps_to_reproduce: |
+      1. Enumerate signing status:
+
+      ```
+      netexec smb 10.10.10.0/24 --gen-relay-list relay.txt
+      ```
+      2. Hosts listed in `relay.txt` do not require SMB signing.
+    remediation: |
+      - Enable "Microsoft network server: Digitally sign communications (always)" via Group Policy.
+      - Disable LLMNR and NetBIOS name resolution to reduce poisoning opportunities.
+    owner: Infrastructure Team
+    status: Open
+
+  - title: Reflected Cross-Site Scripting in Search
+    cvss_vector: AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N
+    affected:
+      - "http://lab.local/search.php (parameter: q)"
+    cwe: [CWE-79]
+    owasp: [A03:2021 Injection]
+    mitre_attack: [T1059.007]
+    description: |
+      The search term is reflected into the page without output encoding.
+    impact: |
+      An attacker can run JavaScript in a victim's browser, enabling session theft or forced actions.
+    steps_to_reproduce: |
+      1. Visit the following URL and observe the alert dialog:
+
+      ```
+      http://lab.local/search.php?q=<script>alert(document.domain)</script>
+      ```
+    remediation: |
+      - Apply context-aware output encoding on all reflected values.
+      - Deploy a restrictive Content-Security-Policy header.
+    owner: Web Team
+    status: Retest Needed
+
+  - title: Missing HTTP Security Headers
+    cvss_vector: AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:L/A:N
+    affected:
+      - http://lab.local
+    cwe: [CWE-693]
+    owasp: [A05:2021 Security Misconfiguration]
+    description: |
+      The application does not send `Content-Security-Policy`, `X-Frame-Options`, `Strict-Transport-Security` or `X-Content-Type-Options` headers.
+    impact: |
+      Clickjacking and some injection attacks are easier to carry out.
+    steps_to_reproduce: |
+      1. Request the home page and inspect the response headers:
+
+      ```
+      curl -sI http://lab.local
+      ```
+      2. None of the four headers above is present in the response.
+    remediation: |
+      - Add the missing headers at the web server or reverse proxy.
+      - Redirect all HTTP traffic to HTTPS and enable HSTS.
+    owner: Web Team
+    status: Fixed
+
+  - title: Server Version Disclosure
+    severity: Informational
+    affected:
+      - http://lab.local
+    description: |
+      The `Server` and `X-Powered-By` headers reveal exact software versions.
+    remediation: |
+      - Suppress version information in web server and runtime configuration.
+    owner: Web Team
+    status: Accepted Risk
