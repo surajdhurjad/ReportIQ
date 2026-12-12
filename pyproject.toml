@@ -30,7 +30,7 @@ Issues = "https://github.com/yourname/ReportIQ/issues"
 Changelog = "https://github.com/yourname/ReportIQ/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-pdf = ["weasyprint>=60,<70"]
+pdf = ["weasyprint>=60,<71"]
 dev = ["pytest>=8", "ruff>=0.5", "bandit>=1.7", "pip-audit>=2.7", "jsonschema>=4.17"]
 
 [project.scripts]
