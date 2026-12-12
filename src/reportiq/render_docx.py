@@ -280,14 +280,14 @@ class _Builder:
         table = self.doc.add_table(rows=1, cols=len(headers))
         table.style = "Table Grid"
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
-        for cell, text in zip(table.rows[0].cells, headers):
+        for cell, text in zip(table.rows[0].cells, headers, strict=True):
             _cell_text(cell, text.upper(), bold=True, color=WHITE, size=8)
             _shade_cell(cell, self.accent)
         _fixed_row(table.rows[0], header=True)
         for values in rows:
             row = table.add_row()
             _fixed_row(row)
-            for index, (cell, value) in enumerate(zip(row.cells, values)):
+            for index, (cell, value) in enumerate(zip(row.cells, values, strict=True)):
                 if index == severity_col and str(value) in SEVERITY_COLORS:
                     _cell_text(cell, str(value), bold=True, color=_on_severity(str(value)), size=8.5)
                     _shade_cell(cell, SEVERITY_COLORS[str(value)])

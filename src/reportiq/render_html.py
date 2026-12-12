@@ -26,33 +26,46 @@ _INLINE_CODE = re.compile(r"`([^`]+)`")
 
 
 def _inline(text: str) -> Markup:
-    return Markup(_INLINE_CODE.sub(r"<code>\1</code>", str(escape(text))))
+    """Escape text and turn `backtick` spans into <code>. Every piece is escaped by markupsafe."""
+    parts: list[Markup] = []
+    position = 0
+    for match in _INLINE_CODE.finditer(text):
+        parts.append(escape(text[position:match.start()]))
+        parts.append(Markup("<code>{}</code>").format(match.group(1)))
+        position = match.end()
+    parts.append(escape(text[position:]))
+    return Markup("").join(parts)
 
 
 def rich_text(value: str) -> Markup:
-    """Convert plain text with light syntax into safe HTML."""
-    out: list[str] = []
+    """Convert plain text with light syntax into safe HTML (built only from escaped pieces)."""
+    out: list[Markup] = []
     for kind, payload in parse_blocks(value):
         if kind == "p":
-            out.append(f"<p>{_inline(payload)}</p>")
+            out.append(Markup("<p>{}</p>").format(_inline(payload)))
         elif kind == "ul":
-            items = "".join(f"<li>{_inline(i)}</li>" for i in payload)
-            out.append(f"<ul>{items}</ul>")
+            items = Markup("").join(Markup("<li>{}</li>").format(_inline(i)) for i in payload)
+            out.append(Markup("<ul>{}</ul>").format(items))
         elif kind == "ol":
             start, entries = payload
-            items = "".join(f"<li>{_inline(i)}</li>" for i in entries)
-            out.append(f'<ol start="{int(start)}">{items}</ol>')
+            items = Markup("").join(Markup("<li>{}</li>").format(_inline(i)) for i in entries)
+            out.append(Markup('<ol start="{}">{}</ol>').format(int(start), items))
         else:
-            out.append(f"<pre>{escape(payload)}</pre>")
-    return Markup("\n".join(out))
+            out.append(Markup("<pre>{}</pre>").format(payload))
+    return Markup("\n").join(out)
 
 
 _CSS_UNSAFE = re.compile(r"[\"'\\<>{};\x00-\x1f]")
 
 
 def css_text(value: str) -> Markup:
-    """Make text safe to place inside a quoted CSS string (page header/footer text)."""
-    return Markup(_CSS_UNSAFE.sub(" ", str(value)))
+    """Make text safe to place inside a quoted CSS string (page header/footer text).
+
+    Quotes, backslashes, braces, semicolons, angle brackets and control characters are removed, so the
+    result cannot end the string, open a rule or close the <style> element. It is returned as Markup on
+    purpose: text inside <style> is not entity-decoded, so HTML-escaping it again would show "&amp;".
+    """
+    return Markup(_CSS_UNSAFE.sub(" ", str(value)))  # nosec B704 - sanitised above; see docstring
 
 
 def first_line(value: str, limit: int = 170) -> str:

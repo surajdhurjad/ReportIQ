@@ -16,7 +16,7 @@ def severity_chart_png(counts: dict[str, int]) -> bytes:
     fig, ax = plt.subplots(figsize=(6, 2.8), dpi=200)
     values = [counts.get(s, 0) for s in SEVERITY_ORDER]
     bars = ax.bar(SEVERITY_ORDER, values, color=[SEVERITY_COLORS[s] for s in SEVERITY_ORDER], width=0.6)
-    for bar, value in zip(bars, values):
+    for bar, value in zip(bars, values, strict=True):
         ax.text(
             bar.get_x() + bar.get_width() / 2, value + 0.05, str(value),
             ha="center", va="bottom", fontsize=10, fontweight="bold",

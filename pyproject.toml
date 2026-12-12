@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,13 +7,13 @@ name = "reportiq"
 version = "1.0.0"
 description = "ReportIQ: turn YAML pentest findings into professional HTML, DOCX and PDF reports with automatic CVSS v3.1 scoring."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Suraj Dhurjad" }]
 keywords = ["reportiq", "pentest", "penetration-testing", "reporting", "cvss", "security", "red-team"]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
   "Topic :: Security",
   "Intended Audience :: Information Technology",
 ]
