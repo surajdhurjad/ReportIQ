@@ -40,7 +40,7 @@ jobs:
       - name: Build sample report (strict)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: reportiq -s examples/sample-report.yaml -o out -n sample-report --strict
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.python-version == '3.12' && success()
         with:
           name: sample-report
