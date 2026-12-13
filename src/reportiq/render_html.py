@@ -58,14 +58,15 @@ def rich_text(value: str) -> Markup:
 _CSS_UNSAFE = re.compile(r"[\"'\\<>{};\x00-\x1f]")
 
 
-def css_text(value: str) -> Markup:
+def css_text(value: str) -> str:
     """Make text safe to place inside a quoted CSS string (page header/footer text).
 
-    Quotes, backslashes, braces, semicolons, angle brackets and control characters are removed, so the
-    result cannot end the string, open a rule or close the <style> element. It is returned as Markup on
-    purpose: text inside <style> is not entity-decoded, so HTML-escaping it again would show "&amp;".
+    Quotes, backslashes, braces, semicolons, angle brackets and control characters are replaced with
+    spaces, so the text cannot end the string, open a rule or close the <style> element. An ampersand
+    becomes the CSS escape \\26 (which displays as "&"), so no character that HTML escaping would change
+    is left. The result is a plain string and needs no Markup.
     """
-    return Markup(_CSS_UNSAFE.sub(" ", str(value)))  # nosec B704 - sanitised above; see docstring
+    return _CSS_UNSAFE.sub(" ", str(value)).replace("&", "\\26 ")
 
 
 def first_line(value: str, limit: int = 170) -> str:

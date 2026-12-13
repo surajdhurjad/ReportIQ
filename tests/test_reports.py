@@ -118,6 +118,15 @@ class HtmlReportTests(unittest.TestCase):
             for forbidden in ("{", "}", "<", ">", "\\"):
                 self.assertNotIn(forbidden, string)
 
+    def test_ampersand_in_the_page_header_survives_as_a_css_escape(self):
+        path = Path(tempfile.mkdtemp()) / "r.yaml"
+        path.write_text("engagement: {title: 'Johnson & Johnson Test', client: 'AT&T', tester: X}\nfindings:\n"
+                        "  - {title: F, severity: Informational, description: d, remediation: r}\n")
+        html = render_html(load_report(path))
+        self.assertIn("Johnson \\26  Johnson Test", html)  # \26 is how CSS writes "&"
+        self.assertIn("AT\\26 T", html)
+        self.assertNotIn("&amp;26", html)
+
     def test_defaults_when_optional_front_matter_is_missing(self):
         path = Path(tempfile.mkdtemp()) / "m.yaml"
         path.write_text("engagement: {title: T, client: C, tester: X}\nfindings:\n"
