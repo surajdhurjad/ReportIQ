@@ -1,4 +1,4 @@
-"""DOCX renderer built on python-docx: the same company-standard layout as the HTML report."""
+"""DOCX renderer built on python-docx: the same professional standard layout as the HTML report."""
 from __future__ import annotations
 
 import io
