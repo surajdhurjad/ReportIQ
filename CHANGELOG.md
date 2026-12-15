@@ -4,7 +4,7 @@
 
 First release.
 
-- Findings in YAML to HTML, DOCX and PDF reports in a company-standard layout: cover with logo and classification,
+- Findings in YAML to HTML, DOCX and PDF reports in a professional standard layout: cover with logo and classification,
   document control (version history, contacts, distribution, disclaimer), table of contents, executive summary,
   scope and methodology, risk rating methodology, summary and detailed findings, remediation roadmap, appendices,
   running header and "Page X of Y" footer
