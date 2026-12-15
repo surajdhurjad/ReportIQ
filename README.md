@@ -6,9 +6,9 @@
 ![Platform](https://img.shields.io/badge/platform-Kali%20%7C%20Debian%20%7C%20Ubuntu-557C94)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**Turn your pentest findings into a client-ready report with one command.**
+**Turn your pentest findings into a structured, professional-looking report report with one command.**
 
-Write findings in a simple YAML file. ReportIQ checks it against a published standard, calculates the CVSS v3.1 scores, shows the results in your terminal, and writes a **company-standard HTML / DOCX / PDF report**: cover page, document control, table of contents, executive summary, risk methodology, detailed findings with evidence, a remediation roadmap and appendices.
+Write findings in a simple YAML file. ReportIQ checks it against a published standard, calculates the CVSS v3.1 scores, shows the results in your terminal, and writes a **structured HTML / DOCX / PDF report**: cover page, document control, table of contents, executive summary, risk methodology, detailed findings with evidence, a remediation roadmap and appendices.
 
 <p align="center">
   <img src="docs/terminal-scan.png" width="80%" alt="ReportIQ running in a terminal">
