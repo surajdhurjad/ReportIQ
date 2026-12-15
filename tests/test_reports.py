@@ -1,4 +1,4 @@
-"""Structure and safety of the company-standard HTML and DOCX reports, plus --demo and file naming."""
+"""Structure and safety of the professional standard HTML and DOCX reports, plus --demo and file naming."""
 import contextlib
 import io
 import os
